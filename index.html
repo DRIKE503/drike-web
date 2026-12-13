@@ -191,6 +191,7 @@ header nav,main,footer{transition:opacity .6s .15s}
   <nav><button type="button" id="mBtn" aria-label="Activar música" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button><a href="#info" id="navInfo">Info</a></nav>
 </header>
 
+<div id="vtShade" aria-hidden="true"></div>
 <main>
 <style>
 #home{position:relative;height:100svh;min-height:560px;background:#0d0b0a;overflow:hidden;display:none}
@@ -502,6 +503,11 @@ body.intro-on{overflow:hidden}
 </main>
 
 <style>
+/* transición entre secciones: la vieja sube y se oscurece; la nueva se abre desde una caja pequeña */
+.vt-old{display:block!important;position:fixed!important;left:0;right:0;z-index:1;margin:0!important;will-change:transform}
+.vt-new{position:relative;z-index:3;will-change:clip-path}
+#vtShade{position:fixed;inset:0;z-index:2;background:#000;opacity:0;pointer-events:none;display:none}
+.vt-run{pointer-events:none}.vt-run header{pointer-events:auto}
 footer{display:none;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;padding:22px max(4vw,16px) 28px;font-size:13px;font-weight:600;border-top:1px solid var(--line)}
 .v-work footer,.v-info footer{display:flex}
 footer div{display:flex;flex-wrap:wrap;gap:6px 20px}
@@ -516,6 +522,8 @@ footer button:hover,footer a:hover{opacity:1}
 <style>
 #pv{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:none}
 body.pv-on{overflow:hidden}body.pv-on #pv{display:block}
+#pvShade{position:fixed;inset:0;z-index:39;background:#000;opacity:0;pointer-events:none;display:none}
+#pvF{transform-origin:50% 100%;backface-visibility:hidden}
 .pvbar{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px max(4vw,16px);font-weight:700;font-size:15px;z-index:2}
 .pvbar div{display:flex;gap:18px}
 .pvbar button{min-height:44px;padding:0 2px}
@@ -536,6 +544,7 @@ body.pv-on{overflow:hidden}body.pv-on #pv{display:block}
 .det dt{opacity:.6}.det dd{margin:0;font-weight:600}
 @media(max-width:700px){.det{grid-template-columns:1fr}.pvbar{padding:8px 16px}.pvbody{padding:0 0 48px}.det{padding:0 16px}.frame small{font-size:12px}}
 </style>
+<div id="pvShade" aria-hidden="true"></div>
 <div id="pv" role="dialog" aria-modal="true" aria-label="Proyecto">
   <div class="pvbar"><button type="button" id="pvClose">← Volver</button><div><button type="button" id="pvPrev">Anterior</button><button type="button" id="pvNext">Siguiente</button></div></div>
   <div class="pvbody">
@@ -755,16 +764,52 @@ document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",
 
 /* rutas */
 let cur=-1;
+const VT={home:["#home","#s3d"],work:["#trabajo"],info:["#info"],legal:["#legal"]};let vtReady=false,vtEnd=null;
+function vtTransition(from,to,swap){
+  if(vtEnd)vtEnd();
+  const olds=VT[from].map(q=>$(q)).filter(e=>e&&e.offsetHeight),bodyBg=getComputedStyle(body).backgroundColor,W=innerWidth,H=innerHeight;
+  const tops=olds.map(e=>e.getBoundingClientRect().top),hs=olds.map(e=>e.offsetHeight),bgs=olds.map(e=>getComputedStyle(e).backgroundColor);
+  olds.forEach((e,i)=>{e.classList.add("vt-old");Object.assign(e.style,{top:tops[i]+"px",height:hs[i]+"px",background:/rgba\(0, 0, 0, 0\)|transparent/.test(bgs[i])?bodyBg:""})});
+  swap();
+  const nw=$(VT[to][0]);nw.classList.add("vt-new");const nb=getComputedStyle(nw).backgroundColor;if(/rgba\(0, 0, 0, 0\)|transparent/.test(nb))nw.style.background=getComputedStyle(body).backgroundColor;
+  const sh=$("#vtShade");sh.style.display="block";body.classList.add("vt-run");
+  const r=nw.getBoundingClientRect(),nh=nw.offsetHeight,y0=-r.top,bot=v=>Math.max(0,nh-(y0+v))+"px";
+  const ins=(t,rt,b,l)=>`inset(${y0+t}px ${rt}px ${bot(b)} ${l}px)`;
+  const DUR=1000,EZ="cubic-bezier(.9,0,.1,1)";
+  const anims=[nw.animate([{clipPath:ins(H*.82,W*.27,H*.86,W*.27)},{clipPath:ins(0,0,H,0)}],{duration:DUR,easing:EZ,fill:"both"}),
+    sh.animate([{opacity:0},{opacity:.6}],{duration:DUR,easing:EZ,fill:"both"}),
+    ...olds.map(e=>e.animate([{transform:"translateY(0)"},{transform:"translateY(-20vh)"}],{duration:DUR,easing:EZ,fill:"both"}))];
+  sfx("pase",.45);
+  let done=false;vtEnd=()=>{if(done)return;done=true;vtEnd=null;anims.forEach(a=>a.cancel());
+    olds.forEach(e=>{e.classList.remove("vt-old");e.style.top=e.style.height=e.style.background=""});
+    nw.classList.remove("vt-new");nw.style.background="";sh.style.display="none";body.classList.remove("vt-run")};
+  anims[0].finished.then(vtEnd).catch(()=>{});
+}
+/* abrir un proyecto desde Trabajo: la página sube desde abajo y el video entra doblado en 3D */
+function pvEnter(){
+  const pv=$("#pv"),sh=$("#pvShade"),W=innerWidth,EZ="cubic-bezier(.76,0,.24,1)",OUT="cubic-bezier(.16,1,.3,1)";
+  document.getAnimations().filter(a=>a.effect&&a.effect.target&&(a.effect.target===pv||a.effect.target===sh||pv.contains(a.effect.target))).forEach(a=>a.cancel());
+  sh.style.display="block";sfx("pase",.45);
+  pv.animate([{clipPath:`inset(100% ${W*.08}px 0 ${W*.08}px)`},{clipPath:"inset(0px 0px 0px 0px)"}],{duration:720,easing:EZ,fill:"backwards"});
+  sh.animate([{opacity:0},{opacity:.6}],{duration:720,easing:EZ,fill:"forwards"}).finished.then(()=>{sh.style.display="none"}).catch(()=>{});
+  $("#pvF").animate([{transform:"perspective(900px) translateY(60%) rotateX(64deg) scale(.9)"},{transform:"perspective(900px) translateY(0) rotateX(0deg) scale(1)"}],{duration:950,delay:430,easing:OUT,fill:"backwards"});
+  [".pvbar","#pvT","#pvD",".det dl"].forEach((q,i)=>{const e=pv.querySelector(q);if(e)e.animate([{transform:"translateY(70%)",clipPath:"inset(0 0 100% 0)",opacity:0},{transform:"translateY(0)",clipPath:"inset(0 0 0% 0)",opacity:1}],{duration:750,delay:620+i*70,easing:OUT,fill:"backwards"})});
+}
 function route(){
   const h=location.hash.slice(1),m=h.startsWith("p-")?P.findIndex(p=>"p-"+p.id===h):-1;
   if(m>-1){cur=m;const p=P[m];
     $("#pvT").textContent=p.t;$("#pvD").textContent=p.d;$("#pvC").textContent=p.c;$("#pvK").textContent=p.k;$("#pvR").textContent=p.r;
     $("#pvF").innerHTML=media(p)+`<div class="mid"><div>${p.v?`<button type="button" class="play" id="pvPlay" aria-label="Reproducir ${p.t}"></button><a href="https://vimeo.com/${p.v}" target="_blank" rel="noopener">Ver en Vimeo ↗</a>`:`<div class="play" aria-hidden="true"></div><small>Video pendiente</small>`}</div></div>`;
     const pb=$("#pvPlay");if(pb)pb.onclick=()=>{$("#pvF").innerHTML=`<iframe src="https://player.vimeo.com/video/${p.v}?dnt=1&autoplay=1&title=0&byline=0&portrait=0&color=e0301e" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${p.t}" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>`};
-    body.classList.add("pv-on");$("#pv").scrollTop=0;document.title=p.t+" — DRIKE";return}
-  body.classList.remove("pv-on");$("#pvF").innerHTML="";
+    const fromWork=!body.classList.contains("pv-on")&&body.classList.contains("v-work")&&vtReady;
+    body.classList.add("pv-on");$("#pv").scrollTop=0;document.title=p.t+" — DRIKE";
+    if(fromWork&&!matchMedia("(prefers-reduced-motion: reduce)").matches)pvEnter();return}
+  const wasPv=body.classList.contains("pv-on");body.classList.remove("pv-on");$("#pvF").innerHTML="";
   const v=h==="info"?"info":h==="trabajo"?"work":(h==="aviso-legal"||h==="privacidad")?"legal":"home";
-  body.classList.remove("v-home","v-work","v-info","v-legal");$("#lgAviso").classList.toggle("on",h==="aviso-legal");$("#lgPriv").classList.toggle("on",h==="privacidad");body.classList.add("v-"+v);
+  const from=["home","work","info","legal"].find(x=>body.classList.contains("v-"+x));
+  const swap=()=>{body.classList.remove("v-home","v-work","v-info","v-legal");$("#lgAviso").classList.toggle("on",h==="aviso-legal");$("#lgPriv").classList.toggle("on",h==="privacidad");body.classList.add("v-"+v);scrollTo(0,0)};
+  if(vtReady&&!wasPv&&from&&from!==v&&!body.classList.contains("intro-on")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)vtTransition(from,v,swap);else swap();
+  vtReady=true;
   $("#navWork").classList.toggle("on",v==="work");$("#navInfo").classList.toggle("on",v==="info");
   document.title=v==="legal"?(h==="privacidad"?"Privacidad — DRIKE":"Aviso legal — DRIKE"):v==="info"?"Info — DRIKE":v==="work"?"Trabajo — DRIKE":"DRIKE — Editor de video";
   scrollTo(0,0);if(v==="work")revealTiles();
