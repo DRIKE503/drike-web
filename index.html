@@ -166,15 +166,22 @@ header nav,main,footer{transition:opacity .6s .15s}
 
 <style>
 /* música de fondo: aviso antes de la intro + botón de sonido */
-#mVeil{display:block;position:fixed;inset:0;z-index:89;background:#000;opacity:1;transition:opacity .9s ease!important}
+#mVeil{display:block;position:fixed;inset:0;z-index:89;background:#fcfbf9 url("assets/img/b04f9bd356.webp") 50% 50%/cover no-repeat;opacity:1;transition:opacity .9s ease!important}
 #mVeil.out{opacity:0}
-#mAsk{display:block;position:fixed;left:50%;top:50%;z-index:90;transform:translate(-50%,calc(-50% + 10px));opacity:0;animation:mAskIn .45s ease .15s forwards;color:#f3efe9;text-align:center;white-space:nowrap}
-@keyframes mAskIn{to{opacity:1;transform:translate(-50%,-50%)}}
-#mAsk p{margin:0 0 10px;font-weight:700;font-size:13px;letter-spacing:.01em}
+#mAsk{display:block;position:fixed;z-index:90;transform:translateX(-50%);opacity:0;animation:kin .3s steps(1,end) .3s forwards;color:#141010;text-align:center;white-space:nowrap}
+@keyframes kin{0%{opacity:0}14%{opacity:1}28%{opacity:.15}42%{opacity:.9}57%{opacity:.3}72%,100%{opacity:1}}
+/* aviso de música: escena de postes con los cables unidos y dos pares de tenis colgados; cada capa entra con un parpadeo corto */
+#mVeil .scn{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%)}
+#mVeil .scn.m{display:none}
+#mVeil .ly{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:kin .3s steps(1,end) forwards}
+#mAsk{left:50%;top:50%;transform:translate(-50%,-50%)}
+@media(max-width:760px){#mVeil .scn.d{display:none}#mVeil .scn.m{display:block;width:max(100vw,46.21vh);height:max(100vh,216.4vw)}
+}
+#mAsk p{margin:0 0 12px;font-weight:700;text-shadow:0 0 3px #fcfbf9,0 0 6px #fcfbf9,0 0 10px #fcfbf9;font-size:clamp(14px,1.05vw,19px);letter-spacing:.01em}
 #mAsk div{display:flex;gap:7px;justify-content:center}
-#mAsk button{min-width:58px;min-height:32px;padding:0 12px;font-weight:800;font-size:12px;border:1.5px solid #f3efe9;cursor:pointer;letter-spacing:.04em}
+#mAsk button{min-width:66px;min-height:36px;padding:0 14px;font-weight:800;font-size:13px;border:0;cursor:pointer;letter-spacing:.04em}
 #mAsk .y{background:#e0301e;border-color:#e0301e;color:#fff}
-#mAsk .n{background:transparent;color:#f3efe9}
+#mAsk .n{background:#fff;color:#141010}
 #mBtn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:15px;color:inherit;background:none;border:0;cursor:pointer;opacity:.9}
 #mBtn svg{width:20px;height:20px}
 #mBtn .bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
@@ -184,8 +191,8 @@ header nav,main,footer{transition:opacity .6s .15s}
 @keyframes eq{0%,100%{height:4px}50%{height:14px}}
 .intro-on #mBtn{opacity:0}
 </style>
-<noscript><style>#mVeil,#mAsk{display:none!important}</style></noscript><div id="mVeil" aria-hidden="true"></div><div id="mAsk" role="dialog" aria-label="Música de fondo"><p>¿Quieres activar la rolita de fondo?</p><div><button type="button" class="y" id="mYes">Sí</button><button type="button" class="n" id="mNo">No</button></div></div>
-<audio id="bgm" src="media/rolita.mp3" loop preload="auto"></audio>
+<noscript><style>#mVeil,#mAsk{display:none!important}</style></noscript><div id="mVeil" aria-hidden="true"><div class="scn d"><img class="ly" alt="" src="assets/img/8df59458ae.webp"></div><div class="scn m"><img class="ly" alt="" src="assets/img/bbb5eda4b2.webp"></div></div><div id="mAsk" role="dialog" aria-label="Música de fondo"><p>¿Quieres activar la rolita de fondo?</p><div><button type="button" class="y" id="mYes">Sí</button><button type="button" class="n" id="mNo">No</button></div></div>
+<audio id="bgm" src="media/rolita.mp3" loop preload="auto"></audio><audio id="bgm2" src="media/animaciones.mp3" loop preload="auto"></audio>
 <header>
   <nav><a href="#trabajo" id="navWork">Trabajo</a></nav>
   <a href="#" class="logo" id="hLogo" aria-label="DRIKE, inicio"><i>D</i><i>R</i><i>I</i><i>K</i><i>E</i></a>
@@ -193,6 +200,7 @@ header nav,main,footer{transition:opacity .6s .15s}
 </header>
 
 <div id="vtShade" aria-hidden="true"></div>
+<div id="vGlow" aria-hidden="true"></div>
 <button type="button" class="stBtn" id="stNext">Seguir →</button><button type="button" class="stBtn" id="stBack">← Volver a los proyectos</button>
 <main>
 <style>
@@ -275,6 +283,12 @@ body.intro-on{overflow:hidden}
 #s3d .head{position:absolute;inset:0;pointer-events:none;will-change:transform,opacity}
 #s3d .pimg{position:absolute;inset:0;z-index:0;overflow:hidden;background:#e9e4da;will-change:opacity}
 #s3d .cin{position:absolute;left:50%;top:50%;width:max(100vw,160svh);aspect-ratio:1.6;transform:translate(-50%,-50%)}
+/* secuencia corriendo: una fila (computadora) o dos filas (celular), alineadas por los pies */
+#s3d .runrow{position:absolute;left:calc(50% - 47.5vw);right:calc(50% - 47.5vw);top:50%;transform:translateY(-50%);display:flex;align-items:flex-end;gap:1.4vw}
+#s3d .rr{display:flex;align-items:flex-end;gap:1.4vw;flex-basis:0;min-width:0}
+#s3d .rf{flex-basis:0;min-width:0;width:0;height:auto;opacity:0;transform-origin:50% 100%}
+#s3d .runrow{transform-origin:0 0}
+@media(max-width:760px){#s3d .runrow{flex-direction:column;align-items:stretch;gap:15svh;left:calc(50% - 46vw);right:calc(50% - 46vw)}#s3d .rr{width:100%;gap:2.4vw}#s3d .rr[style*="--rw"]{width:calc(var(--rw)*100%);align-self:center}}
 #s3d .cp{position:absolute;display:block;height:auto;filter:drop-shadow(0 .8vw 1.2vw rgba(20,8,8,.35));will-change:transform,opacity;transform-origin:50% 50%}
 #s3d .cA{left:37.5%;top:8%;width:31.7%}
 #s3d .cC{left:-8.3%;top:-2.7%;width:49.2%}
@@ -301,8 +315,21 @@ body.intro-on{overflow:hidden}
 #s3d .ptxt{inset:0;left:0;top:0;display:block;color:#ff2015}
 #s3d .ptxt span{position:absolute!important;left:0;top:0;transform-origin:0 0;font-family:Archivo,sans-serif;font-weight:900;font-stretch:62%;font-size:200px;line-height:1.1;letter-spacing:-.01em;text-transform:uppercase;-webkit-text-stroke:0 transparent;margin:0!important;
   filter:blur(.013em);text-shadow:0 0 .045em rgba(255,32,21,.95),.05em 0 .1em rgba(255,32,21,.5),-.05em 0 .1em rgba(255,32,21,.5),0 0 .25em rgba(255,32,21,.25)}
-#s3d .pexp{z-index:3}
-#s3dC{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3}
+#s3d .pexp{z-index:3;display:none!important}
+/* texto del porqué como pie de foto, sin recuadro */
+#s3d .pexp.m-museo,#s3d .pexp.m-pie,#s3d .pexp.m-kine{background:none;box-shadow:none;padding:0;color:#141010;text-transform:uppercase;font-stretch:80%}
+#s3d .pexp.m-museo{left:auto;right:max(3vw,16px);top:auto;bottom:max(5svh,24px);width:min(24vw,300px);text-align:left;font-weight:700;font-size:clamp(11px,.85vw,13px);line-height:1.45;letter-spacing:.04em;border-top:1.5px solid #141010;padding-top:10px}
+#s3d .pexp.m-museo b{font-weight:900;margin-bottom:.6em}
+#s3d .pexp.m-pie{left:50%;right:auto;top:calc(50% + 8svh);bottom:auto;width:min(62vw,760px);margin-left:calc(min(62vw,760px) / -2);text-align:center;font-weight:700;font-size:clamp(11px,.9vw,14px);line-height:1.5;letter-spacing:.06em}
+#s3d .pexp.m-pie b{display:inline;margin:0 .5em 0 0;font-weight:900}
+#s3d .pexp.m-kine{left:50%;right:auto;top:auto;bottom:max(13svh,80px);width:min(70vw,820px);margin-left:calc(min(70vw,820px) / -2);text-align:center;font-weight:800;font-size:clamp(12px,1.1vw,16px);line-height:1.35;letter-spacing:.03em}
+#s3d .pexp.m-kine .ln{display:block}
+@media(max-width:760px){#s3d .pexp.m-museo{left:20px;right:20px;width:auto;bottom:max(17svh,130px);font-size:11px}
+  #s3d .pexp.m-pie{left:16px;right:16px;width:auto;margin-left:0;top:50%;transform-origin:50% 0;font-size:10.5px;margin-top:-3.1em}
+  #s3d .pexp.m-kine{left:16px;right:16px;width:auto;margin-left:0;bottom:max(17svh,130px);font-size:12px}}
+#s3dC{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
+#s3dC.spinOk{pointer-events:auto;cursor:grab;touch-action:none}#s3dC.spinOk:active{cursor:grabbing}
+#s3d .spinHint{margin-top:14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
 #s3d .sinfo{color:#1a0710;position:absolute;z-index:4;right:max(6vw,20px);top:50%;transform:translateY(-50%);width:min(40vw,460px);opacity:0;will-change:opacity,transform}
 #s3d .sinfo small{display:block;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-bottom:10px}
 #s3d .sinfo h2{font-size:clamp(28px,3.2vw,46px);font-weight:900;font-stretch:85%;line-height:1;margin:0}
@@ -315,22 +342,21 @@ body.intro-on{overflow:hidden}
 <section id="s3d" aria-label="Sobre mí">
   <div class="stick">
     <div class="pimg" id="s3dPI" aria-hidden="true"><div class="cin">
-      <img class="cp cA" data-r="2.6" data-in="up" alt="" src="assets/img/8383f7c960.webp">
-      <img class="cp cC" data-r="1.2" data-in="left" alt="" src="assets/img/d993f9b78d.webp">
-      <img class="cp cB" data-r="-1.6" data-in="right" alt="" src="assets/img/e3821a9aae.webp">
-      <img class="cp cBP" data-r="2" data-in="right" alt="" src="assets/img/c9ef054087.webp">
+      <div class="runrow"><div class="rr" style="flex-grow:3954"><img class="rf" alt="" style="flex-grow:547" src="assets/img/856e95d1f0.webp"><img class="rf" alt="" style="flex-grow:596" src="assets/img/0890c3ba1a.webp"><img class="rf" alt="" style="flex-grow:550" src="assets/img/1a38d61e11.webp"><img class="rf" alt="" style="flex-grow:455" src="assets/img/e7b6c503f5.webp"><img class="rf" alt="" style="flex-grow:620" src="assets/img/8e0259babf.webp"><img class="rf" alt="" style="flex-grow:659" src="assets/img/8c1279d556.webp"><img class="rf" alt="" style="flex-grow:527" src="assets/img/05be4feaeb.webp"></div><div class="rr" style="flex-grow:3683;--rw:0.9252"><img class="rf" alt="" style="flex-grow:629" src="assets/img/89bf8ac54f.webp"><img class="rf" alt="" style="flex-grow:707" src="assets/img/5091d6e393.webp"><img class="rf" alt="" style="flex-grow:600" src="assets/img/224955b771.webp"><img class="rf" alt="" style="flex-grow:495" src="assets/img/5644923b6d.webp"><img class="rf" alt="" style="flex-grow:670" src="assets/img/2f8447ee02.webp"><img class="rf" alt="" style="flex-grow:582" src="assets/img/a042202f39.webp"></div></div>
     </div></div>
     <div class="ftop" id="s3dF"></div>
     <div class="head" id="s3dH">
       <div class="ptxt" aria-label="Creado para crear"><span>Creado</span><span>para</span><span>crear</span></div>
-      <p class="pexp"><b>¿Por qué «Creado para crear»?</b>Para mí crear no es un trabajo, ha sido hasta hoy mi «modus operandi»: veo algo nuevo y voy de cabeza a intentar entender cómo se hizo, aprendo de ello y así puedo crear algo que sienta propio.</p>
+      <p class="pexp m-pie"><b>¿Por qué «Creado para crear»?</b><span class="ln">Para mí crear no es un trabajo,</span> <span class="ln">ha sido hasta hoy mi «modus operandi»:</span> <span class="ln">veo algo nuevo y voy de cabeza a intentar entender cómo se hizo,</span> <span class="ln">aprendo de ello y así puedo crear algo que sienta propio.</span></p>
     </div>
+    <div id="why"><div class="wbg"></div><div class="wg"></div><div class="wt"><b>¿Por qué «Creado para crear»?</b><span>Para mí crear no es un trabajo, ha sido hasta hoy mi «modus operandi»: veo algo nuevo y voy de cabeza a intentar entender cómo se hizo, aprendo de ello y así puedo crear algo que sienta propio.</span></div></div>
     <canvas id="s3dC" aria-hidden="true"></canvas>
     <div class="sinfo" id="s3dI">
       <small>Sobre mí</small>
       <h2>¡Qué dice!<br>¿Cómo van?</h2>
       <p>Yo soy Drike y, aunque no es mi nombre real, es la única forma por la que voltearía si me gritan por la calle (a menos que sean mis papás).</p>
       <a href="#info">Más sobre mí →</a>
+      <p class="spinHint">↻ Arrastra o toca la foto para girarla</p>
     </div>
     <div class="sbar" id="s3dB"></div>
   </div>
@@ -520,6 +546,17 @@ body.intro-on{overflow:hidden}
 /* transición entre secciones: la vieja sube y se oscurece; la nueva se abre desde una caja pequeña */
 .vt-old{display:block!important;position:fixed!important;left:0;right:0;z-index:1;margin:0!important;will-change:transform}
 .vt-new{position:relative;z-index:3;will-change:clip-path}
+#vGlow{position:fixed;inset:0;z-index:38;pointer-events:none;display:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#fff 0%,#fffefb 55%,#f6f1e8 100%)}
+/* collage de cuadros para el porqué (como la referencia editorial) */
+#why{position:absolute;inset:0;z-index:2;display:none;overflow:hidden;pointer-events:none;--I:url("assets/img/d1c1633af4.webp");--P:url("assets/img/b04f9bd356.webp")}
+body.why-light header{color:#141010!important}
+#why .wbg{position:absolute;inset:0;background:var(--P) center/cover,#f1e9da;opacity:0}
+#why .wg{position:absolute;inset:0}
+#why .c{position:absolute;background-image:var(--I);background-repeat:no-repeat;opacity:0;filter:contrast(1.04);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 14px rgba(40,20,10,.28)}
+#why .c::after{content:"";position:absolute;inset:0;background:var(--P) center/400px auto;mix-blend-mode:multiply;opacity:.55}
+#why .c.base{box-shadow:none}
+#why .wt{position:absolute;color:#1d1412;text-transform:uppercase;font-weight:650;font-stretch:78%;font-size:clamp(10.5px,.95vw,14px);line-height:1.4;letter-spacing:.045em;opacity:0}
+#why .wt b{display:block;font-weight:900;margin-bottom:.5em;font-size:1.1em;color:#c0261a}
 #vtShade{position:fixed;inset:0;z-index:2;background:#000;opacity:0;pointer-events:none;display:none}
 .vt-run{pointer-events:none}.vt-run header{pointer-events:auto}
 footer{display:none;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;padding:22px max(4vw,16px) 28px;font-size:13px;font-weight:600;border-top:1px solid var(--line)}
@@ -573,6 +610,8 @@ body.pv-on{overflow:hidden}body.pv-on #pv{display:block}
 <script id="threeJs" src="assets/vendor/three.min.js"></script>
 <script>
 {
+/* cámara de la secuencia: z=1 muy cerca siguiendo cada figura, z=0 fila completa */
+var rcam={z:1,geo:null};
 /* efectos de sonido: solo suenan si la persona activó la música */
 let mOn=false,actx=null;const SFX={};
 const sfxRaw=Promise.all(["data","zoom","orbita","pase"].map(n=>fetch("media/sfx-"+n+".mp3").then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&[n,b]).catch(()=>null)));
@@ -697,7 +736,26 @@ const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 function poseAt(p,K){p=Math.max(0,Math.min(1,p));let i=0;while(i<K.length-2&&p>K[i+1].p)i++;const a=K[i],b=K[i+1],u=ease((p-a.p)/(b.p-a.p)),o={};for(const k of["x","y","z","rx","ry","rz","s"])o[k]=a[k]+(b[k]-a[k])*u;return o}
 
 /* collage que se arma con el scroll: estrella, negativo, perfil (se pegan con rebote) y después se pinta el grafiti y aparece la etiqueta */
-const cps=[...document.querySelectorAll("#s3d .cp")],ttl=[...document.querySelectorAll("#s3d .ptxt span")],lbl=document.querySelector("#s3d .pexp"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const runRow=document.querySelector("#s3d .runrow");
+function camMeasure(){runRow.style.transform="translateY(-50%)";const r=runRow.getBoundingClientRect();
+  const sl=runs.map(e=>{const q=e.getBoundingClientRect();return{x:q.left-r.left+q.width/2,b:q.bottom-r.top,h:q.height}});
+  /* altura fija por fila (la de los pies) para que la cámara no suba y baje con cada figura */
+  const hs=sl.map(o=>o.h).sort((a,b)=>a-b),hm=hs[hs.length>>1];sl.forEach(o=>{const row=sl.filter(p=>Math.abs(p.b-o.b)<hm*.5);o.y=row.reduce((a,p)=>a+p.b,0)/row.length-hm*.5});
+  rcam.geo={L:r.left,T:r.top+r.height/2,h:r.height,hm,s:sl}}
+addEventListener("resize",()=>{rcam.geo=null});
+function camFx(q){
+  if(rcam.z<=0.0005){if(runRow.style.transform!=="translateY(-50%)")runRow.style.transform="translateY(-50%)";return}
+  if(!rcam.geo||!rcam.geo.hm){camMeasure();if(!rcam.geo.hm)return}
+  const g=rcam.geo,W=innerWidth,H=innerHeight,N=g.s.length;
+  /* sigue a la figura que está apareciendo */
+  const f=Math.max(0,Math.min(N-1,(q-.01)/.012-.25)),i=Math.min(N-2,Math.floor(f)),t=f-i,A=g.s[i],B=g.s[i+1];
+  const jump=Math.abs(A.y-B.y)>2,tt=jump?(t<.7?0:1):t;/* entre filas (celular) corte seco, sin bajar */
+  const cx=A.x+(B.x-A.x)*tt,cy=A.y+(B.y-A.y)*tt,S=Math.min(5,H*(innerWidth<=760?.48:.56)/g.hm);
+  const fx=W/2-g.L-S*cx,fy=H*.52-g.T-S*cy, z=rcam.z;
+  const dx=fx*z,dy=fy*z+(-g.h/2)*(1-z),sc=1+(S-1)*z;
+  runRow.style.transform=`translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${sc.toFixed(4)})`;
+}
+const runs=[...document.querySelectorAll("#s3d .rf")],ttl=[...document.querySelectorAll("#s3d .ptxt span")],lbl=document.querySelector("#s3d .pexp"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* "Creado para crear" pintado en canvas: sombra 3D, borde negro de grafiti, relleno rojo y brillos blancos por dentro */
 function drawTitle(){return;try{
   const box=document.querySelector("#s3d .ptxt");if(!box||!box.offsetWidth)return;
@@ -743,22 +801,37 @@ function fitTitle(){const box=document.querySelector("#s3d .ptxt");if(!box||!box
     const sx=(b[2]-b[0])*W/w,sy=(b[3]-b[1])*H/gh;
     sp.style.left=(b[0]*W)+"px";sp.style.top=(b[1]*H-gt*sy)+"px";
     const k=Math.sqrt(sx*sy),bl=Math.min(W,H)*.006/k,gl=Math.min(W,H)*.018/k;
-    sp.style.transform=`scale(${sx.toFixed(4)},${sy.toFixed(4)})`;sp.style.filter=`blur(${bl.toFixed(2)}px)`;
+    sp.style.transform=`scale(${sx.toFixed(4)},${sy.toFixed(4)})`;sp.style.filter=`blur(${bl.toFixed(2)}px)`;Object.assign(sp.dataset,{sx,sy,bl,k,gb:gt+gh});
     sp.style.textShadow=`0 0 ${(bl*2).toFixed(2)}px rgba(255,32,21,.9),0 0 ${gl.toFixed(2)}px rgba(255,32,21,.35)`})}
 document.fonts.ready.then(fitTitle);setTimeout(fitTitle,300);
 new MutationObserver(()=>{if(body.classList.contains("v-home"))setTimeout(fitTitle,60)}).observe(body,{attributes:true,attributeFilter:["class"]});
 new MutationObserver(()=>{if(body.classList.contains("v-home"))setTimeout(drawTitle,60)}).observe(body,{attributes:true,attributeFilter:["class"]});
 let cs=0;
+/* "CREADO PARA CREAR" entra como proyección de kinematoscopio: parpadeo y fogonazo de luz */
+function titleFx(q){
+  ttl.forEach((sp,i)=>{const d=sp.dataset;if(!d.sx)return;const sx=+d.sx,sy=+d.sy,bl=+d.bl;
+    const st=.2+i*.025;sp.style.clipPath=sp.style.webkitClipPath="none";
+    const u=cl((q-st)/.035),F=[0,1,.12,.85,.3,1,.65,1],kk=Math.min(F.length-1,Math.floor(u*F.length));
+    sp.style.opacity=u<=0?0:u>=1?1:F[kk];sp.style.filter=`blur(${bl.toFixed(2)}px)`+(u>0&&u<1?` brightness(${(1+(1-u)*1.4).toFixed(2)})`:"");sp.style.transform=`scale(${sx},${sy})`;
+  })}
 const cl=x=>Math.max(0,Math.min(1,x)),eOut=x=>1-Math.pow(1-x,3),eBack=x=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
 function buildColl(p){
   cs+=(p-cs)*.18;const q=RM?1:cs;
   const starts={up:0,left:.065,right:.13};
-  cps.forEach(el=>{const d=el.dataset.in,u=cl((q-starts[d])/.075),e=eBack(u),r=+el.dataset.r;
-    const dx=d==="left"?-75:d==="right"?75:0,dy=d==="up"?70:-8,rot=d==="left"?-22:d==="right"?20:16;
-    el.style.opacity=cl(u*3);
-    el.style.transform=`translate(${(dx*(1-e)).toFixed(2)}vw,${(dy*(1-e)).toFixed(2)}vh) rotate(${(r+rot*(1-e)).toFixed(2)}deg) scale(${(1.08-.08*e).toFixed(3)})`});
-  ttl.forEach((sp,i)=>{const u=cl((q-.2-i*.025)/.03);const c=`inset(-20% ${(110-120*eOut(u)).toFixed(1)}% -20% -10%)`;sp.style.clipPath=c;sp.style.webkitClipPath=c});
-  const lu=cl((q-.28)/.03),le=eBack(lu);lbl.style.opacity=cl(lu*2.5);lbl.style.transform=`translateY(${(30*(1-le)).toFixed(1)}px) rotate(${(-1.2-6*(1-le)).toFixed(2)}deg)`;
+  /* las figuras aparecen una por una, de izquierda a derecha */
+  runs.forEach((el,i)=>{const u=cl((q-.01-i*.012)/.026);
+    /* kinematoscopio: entra a golpes de luz, con parpadeo y sobreexposición */
+    const F=[0,1,.15,.9,.35,1,.7,1],k=Math.min(F.length-1,Math.floor(u*F.length)),o=u<=0?0:u>=1?1:F[k];
+    const br=u>0&&u<1?1+(1-u)*1.6:1;
+    el.style.opacity=o;el.style.transform="none";el.style.filter=br>1.01?`brightness(${br.toFixed(2)}) contrast(${(1+(1-u)*.5).toFixed(2)})`:"";});
+  camFx(q);
+  titleFx(q);
+  const lu=cl((q-.28)/.03);
+  if(lbl.classList.contains("m-kine")){lbl.style.opacity=lu>0?"1":"0";lbl.style.transform="none";
+    const parts=[lbl.querySelector("b"),...lbl.querySelectorAll(".ln")],F=[0,1,.12,.85,.3,1,.65,1];
+    parts.forEach((el,i)=>{const u=cl((lu-i*.16)/.3),k=Math.min(F.length-1,Math.floor(u*F.length));el.style.opacity=u<=0?0:u>=1?1:F[k];el.style.filter=u>0&&u<1?`brightness(${(1+(1-u)*1.4).toFixed(2)})`:""})}
+  else{const e=eOut(lu);lbl.style.opacity=cl(lu*1.6);lbl.style.transform=`translateY(${(14*(1-e)).toFixed(1)}px)`;
+    lbl.querySelectorAll("b,.ln").forEach(el=>{el.style.opacity="";el.style.filter=""})}
 }
 let mob=false,prog=0,cur=null,mx=0,my=0,tmx=0,tmy=0,vis=false,loop=0;
 function size(){const w=innerWidth,h=innerHeight;mob=w<=760;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=mob?42:32;cam.updateProjectionMatrix()}
@@ -769,12 +842,18 @@ addEventListener("scroll",readScroll,{passive:true});readScroll();
 function frame(){
   readScroll();const PS=mob?.42:.32,pq=Math.max(0,(prog-PS)/(1-PS)),t=poseAt(pq,mob?KM:KD);if(!cur)cur={...t};
   for(const k in t)cur[k]+=(t[k]-cur[k])*.12;mx+=(tmx-mx)*.06;my+=(tmy-my)*.06;
-  grp.position.set(cur.x,cur.y,cur.z);grp.rotation.set(cur.rx+my*.35,cur.ry+mx*.5,cur.rz);grp.scale.setScalar(cur.s);
+  spin+=(tspin-spin)*.14;grp.position.set(cur.x,cur.y,cur.z);grp.rotation.set(cur.rx+my*.35,cur.ry+mx*.5+spin,cur.rz);grp.scale.setScalar(cur.s);
   shadow.position.set(cur.x+.12,cur.y-.18,-.8);shadow.scale.setScalar(cur.s*(1.1+.15*Math.sin(cur.ry)));shadow.material.opacity=Math.min(1,Math.max(0,(pq-.05)*6));
   const hp=Math.min(1,pq/.62);head.style.transform=`translateY(${(-hp*70).toFixed(2)}svh)`;head.style.opacity=String(1-Math.max(0,(pq-.4)*4));pimg.style.opacity=String(1-Math.min(1,Math.max(0,(pq-.22)/.3)));
-  const ip=Math.max(0,Math.min(1,(pq-.78)/.16));info.style.opacity=ip;info.style.pointerEvents=ip>.5?"auto":"none";info.style.transform=mob?`translateY(${(1-ip)*24}px)`:`translateY(calc(-50% + ${(1-ip)*24}px))`;
+  const ip=Math.max(0,Math.min(1,(pq-.78)/.16));info.style.opacity=ip;info.style.pointerEvents=ip>.5?"auto":"none";canvas.classList.toggle("spinOk",ip>.5);info.style.transform=mob?`translateY(${(1-ip)*24}px)`:`translateY(calc(-50% + ${(1-ip)*24}px))`;
   buildColl(prog);
   R.render(S,cam);loop=vis?requestAnimationFrame(frame):0}
+/* al final se puede girar la Polaroid: arrastrar (o tocar) la voltea y queda de frente o de espaldas */
+let spin=0,tspin=0,drag=null;function spinReset(){spin=tspin=0}window.spinReset=spinReset;
+canvas.addEventListener("pointerdown",e=>{if(!canvas.classList.contains("spinOk"))return;drag={x:e.clientX,t0:tspin,moved:false};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;tspin=drag.t0+dx*.012});
+const spinEnd=()=>{if(!drag)return;tspin=drag.moved?Math.round(tspin/Math.PI)*Math.PI:drag.t0+Math.PI;drag=null};
+canvas.addEventListener("pointerup",spinEnd);canvas.addEventListener("pointercancel",spinEnd);
 /* solo se dibuja cuando la sección está en pantalla */
 new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!loop)loop=requestAnimationFrame(frame)}).observe(sec);
 }
@@ -1016,12 +1095,15 @@ $("#skip").onclick=finish;
 document.querySelectorAll(".replay").forEach(b=>b.onclick=()=>{if(location.hash)location.hash="";scrollTo(0,0);setTimeout(play,60)});
 
 /* música: se pregunta antes de la intro; baja al abrir un video y vuelve al salir */
-const bgm=$("#bgm"),mAsk=$("#mAsk"),mBtn=$("#mBtn"),VOL=.5;let fadeR=0;
-function fadeTo(v,ms,cb){cancelAnimationFrame(fadeR);const v0=bgm.volume,t0=performance.now();const st=now=>{const x=Math.min(1,(now-t0)/ms);bgm.volume=Math.max(0,Math.min(1,v0+(v-v0)*x));if(x<1)fadeR=requestAnimationFrame(st);else cb&&cb()};fadeR=requestAnimationFrame(st)}
+const bgm=$("#bgm"),bgm2=$("#bgm2"),mAsk=$("#mAsk"),mBtn=$("#mBtn"),VOL=.5;let storyMus=false;
+/* cada pista tiene su propio fundido: la rolita en los proyectos, la de animaciones durante la secuencia, el collage y la Polaroid */
+function fadeTo(v,ms,cb,el){el=el||bgm;cancelAnimationFrame(el._fr);const v0=el.volume,t0=performance.now();const st=now=>{const x=Math.min(1,(now-t0)/ms);el.volume=Math.max(0,Math.min(1,v0+(v-v0)*x));if(x<1)el._fr=requestAnimationFrame(st);else cb&&cb()};el._fr=requestAnimationFrame(st)}
 function mSync(){const want=mOn&&!body.classList.contains("pv-on")&&!document.hidden;
-  if(want){if(bgm.paused){bgm.volume=0;const pr=bgm.play();pr&&pr.catch(()=>{})}fadeTo(VOL,900)}
-  else if(!bgm.paused)fadeTo(0,600,()=>{if(!(mOn&&!body.classList.contains("pv-on")&&!document.hidden))bgm.pause()});
+  [[bgm,want&&!storyMus],[bgm2,want&&storyMus]].forEach(([el,w])=>{
+    if(w){if(el.paused){el.volume=0;const pr=el.play();pr&&pr.catch(()=>{})}fadeTo(VOL,900,null,el)}
+    else if(!el.paused)fadeTo(0,600,()=>{const still=mOn&&!body.classList.contains("pv-on")&&!document.hidden&&((el===bgm2)===storyMus);if(!still)el.pause()},el)});
   mBtn.classList.toggle("on",mOn);mBtn.setAttribute("aria-pressed",mOn);mBtn.setAttribute("aria-label",mOn?"Pausar música":"Activar música")}
+function setStoryMus(on){if(storyMus===on)return;storyMus=on;if(on){bgm2.pause();bgm2.currentTime=0}mSync()}
 mBtn.onclick=()=>{mOn=!mOn;if(mOn)sfxInit();mSync()};
 new MutationObserver(mSync).observe(body,{attributes:true,attributeFilter:["class"]});
 document.addEventListener("visibilitychange",mSync);
@@ -1038,6 +1120,43 @@ function askMusic(next){let gone=false;const veil=$("#mVeil");
 const s3dEl=document.getElementById("s3d");
 const logoSync=()=>{const r=s3dEl.getBoundingClientRect();body.classList.toggle("s3d-in",body.classList.contains("v-home")&&r.top<innerHeight*.55&&r.bottom>innerHeight*.3)};
 addEventListener("scroll",logoSync,{passive:true});addEventListener("resize",logoSync);addEventListener("hashchange",()=>setTimeout(logoSync,50));
+/* collage del porqué: se arma cuadro a cuadro */
+const why=$("#why"),wg=why.querySelector(".wg"),wt=why.querySelector(".wt");let whyOn=false;
+function whyBuild(){wg.innerHTML="";const W=innerWidth,H=innerHeight,mob=W<=760,IW=1277,IH=1741;
+  const cells=[];
+  /* cuadro con un recorte de la pintura: centro (fx,fy) en proporción de la imagen y z = cuántas veces cabe el ancho */
+  const tile=(x,y,w,h,fx,fy,z,base)=>{const d=document.createElement("div");d.className="c"+(base?" base":"");
+    let bw=Math.max(w*z,w,h*IW/IH),bh=bw*IH/IW;const px=Math.min(0,Math.max(w-bw,w/2-fx*bw)),py=Math.min(0,Math.max(h-bh,h/2-fy*bh));
+    Object.assign(d.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px",backgroundSize:`${bw}px ${bh}px`,backgroundPosition:`${px}px ${py}px`});
+    wg.appendChild(d);cells.push({d,x:x/W,y:y/H,base});return d};
+  let cs,x0,y0,pat,crops,tb;
+  /* tríptico: la misma toma tres veces, cada una con un recorte apenas distinto */
+  const trip=[[.47,.45,3.1],[.5,.42,3.5],[.53,.46,3.25]];
+  if(!mob){cs=Math.round(Math.min(H*.25,W*.15));x0=W-4*cs-W*.035;y0=(H-4*cs)/2;tb=[0,0,x0-Math.max(10,W*.008),H*.8];
+    pat=[[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[1,3],[2,3],[3,3]];
+    crops=[[.43,.15,3.2],[.5,.42,1],[.56,.27,3.6],[.62,.5,2.4],[.74,.33,4.2],[.36,.12,2.2],[.47,.43,2.8],[.12,.16,2.4],[.5,.36,1.05],[.52,.77,2.6],[.47,.22,1.6],[.3,.9,2.3],[.46,.21,2.1]];}
+  else{cs=Math.round(Math.min(W*.27,H*.11));x0=W-3*cs-8;tb=[0,0,W,H*.36];y0=H*.37;
+    pat=[[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2],[0,3],[1,3],[2,3]];
+    crops=[[.43,.15,3.2],[.5,.42,1],[.56,.27,3.6],[.74,.33,4.2],[.36,.12,2.2],[.62,.5,2.4],[.47,.43,2.8],[.5,.36,1.05],[.52,.77,2.6],[.47,.22,1.6],[.46,.21,2.1]];}
+  const pw=tb[2]/3;trip.forEach((c,i)=>tile(tb[0]+i*pw,tb[1],pw-(i<2?5:0),tb[3],c[0],c[1],c[2],true));
+  pat.forEach((p,k)=>{const c=crops[k%crops.length];tile(x0+p[0]*cs+(k%3-1)*2,y0+p[1]*cs+((k*7)%3-1)*2,cs,cs,c[0],c[1],c[2],false)});
+  /* el texto va en el papel que queda libre abajo a la izquierda */
+  if(!mob)Object.assign(wt.style,{left:W*.04+"px",top:H*.83+"px",width:Math.min(W*.5,x0-W*.08)+"px"});
+  else Object.assign(wt.style,{left:"16px",top:(y0+4*cs+14)+"px",width:(W-32)+"px"});
+  return cells}
+async function whyIn(){why.getAnimations({subtree:true}).forEach(a=>a.cancel());const cells=whyBuild();body.classList.add("why-light");why.style.display="block";why.style.opacity="1";whyOn=true;
+  /* todo se pega encima del encuadre del título: primero el tríptico, luego los cuadros y al final el papel rellena los huecos */
+  const F=[0,1,.15,.9,.35,1];const bgp=why.querySelector(".wbg");bgp.style.opacity="0";
+  const bs=cells.filter(o=>o.base),ts=cells.filter(o=>!o.base);
+  bs.forEach((o,i)=>o.d.animate(F.map(v=>({opacity:v})),{duration:420,delay:60+i*110,easing:"steps(6,end)",fill:"forwards"}));
+  ts.forEach((o,k)=>o.d.animate([{opacity:0,transform:"scale(1.08)"},{opacity:1,transform:"scale(1)"}],{duration:240,delay:420+k*95,easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"}));
+  const tEnd=420+ts.length*95+240;
+  bgp.animate([0,1,.2,.85,.4,1].map(v=>({opacity:v})),{duration:460,delay:tEnd,easing:"steps(6,end)",fill:"forwards"});
+  await wait(tEnd+380);if(!whyOn)return;
+  const G=[0,1,.12,.85,.3,1,.65,1];wt.animate(G.map(o=>({opacity:o})),{duration:520,easing:"steps(8,end)",fill:"forwards"})}
+async function whyOut(fast){if(!whyOn)return;whyOn=false;body.classList.remove("why-light");if(fast){why.style.display="none";return}
+  await why.animate([{opacity:1},{opacity:0}],{duration:420,easing:"ease",fill:"forwards"}).finished.catch(()=>{});why.style.display="none";why.getAnimations().forEach(a=>a.cancel())}
+addEventListener("resize",()=>{if(whyOn){whyBuild();why.querySelectorAll(".c").forEach(e=>e.style.opacity="1");why.querySelector(".wbg").style.opacity="1";wt.style.opacity="1"}});
 /* recorrido por pasos: 0 = proyectos, 1 = collage + título + porqué, 2 = Polaroid hasta "Sobre mí" */
 const scue=$("#scue"),stNext=$("#stNext"),stBack=$("#stBack"),story={step:0,busy:false,raf:0,tok:0};
 const inHome=()=>body.classList.contains("v-home")&&!body.classList.contains("pv-on");
@@ -1048,20 +1167,42 @@ function glide(to,dur,ez){cancelAnimationFrame(story.raf);const tk=++story.tok;r
   const f=now=>{if(tk!==story.tok)return res(false);const u=Math.min(1,(now-t0)/dur);scrollTo({top:from+(to-from)*ez(u),behavior:"instant"});if(u<1)story.raf=requestAnimationFrame(f);else res(true)};story.raf=requestAnimationFrame(f)})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function stUI(){const h=inHome()&&!body.classList.contains("intro-on");if(h&&!story.busy&&scrollY<5)story.step=0;
-  scue.classList.toggle("on",h&&story.step===0&&!story.busy);stNext.classList.toggle("on",h&&story.step===1&&!story.busy);stBack.classList.toggle("on",h&&story.step>0&&!story.busy)}
-async function goStep(n){if(story.busy)return;story.busy=true;stUI();sfx("pase",.4);
-  if(n===1){await glide(sY(P1()),4200,sio)}
-  else if(n===2){const tk=story.tok+1;if(!await glide(sY(PB()),2800,eio))return;await wait(3000);if(story.tok!==tk)return;await glide(sY(1),2600,eio)}
-  else{await glide(0,1600,eio)}
+  scue.classList.toggle("on",h&&story.step===0&&!story.busy);stNext.classList.toggle("on",h&&(story.step===1||story.step===2)&&!story.busy);stBack.classList.toggle("on",h&&story.step>0&&!story.busy)}
+async function goStep(n){if(story.busy)return;story.busy=true;stUI();sfx("pase",.4);if(n===1&&story.step===0)setStoryMus(true);if(n===0)setStoryMus(false);
+  if(n===1){const tk=story.tok+3;
+    /* figuras una por una (más lento), la fila completa se queda 1 s y luego entra el título */
+    if(!await glide(sY(0),1300,sio))return;rcam.z=1;rcam.geo=null;if(!await glide(sY(.158),4250,u=>u))return;
+    /* el destello de pantalla arranca mientras la última figura todavía parpadea */
+    glide(sY(.19),430,u=>u);
+    /* destello de kinematoscopio a pantalla completa: parpadeos secos de luz y, en el último, cambio de plano */
+    const gl=$("#vGlow");gl.style.display="block";const fl=(o,ms)=>{gl.style.opacity=o;return wait(ms)};
+    await fl(1,70);await fl(.12,70);await fl(.9,60);await fl(.25,60);await fl(1,40);
+    if(story.tok!==tk){gl.style.display="none";return}
+    cancelAnimationFrame(story.raf);rcam.z=0;scrollTo({top:sY(.19),behavior:"instant"});await fl(1,280);
+    await fl(.55,60);await fl(.85,50);await fl(.2,60);await fl(.4,50);await fl(0,10);gl.style.display="none";
+    if(story.tok!==tk)return;
+    await wait(450);if(story.tok!==tk)return;
+    if(!await glide(sY(P1()),2600,u=>u))return}
+  else if(n===2){await whyIn()}
+  else if(n===3){
+    /* la Polaroid entra volando por encima del collage; cuando ya está en cuadro, el collage se deshace y deja su fondo de siempre */
+    body.classList.add("s3clean");const tk=story.tok+1;const gp=glide(sY(1),5200,eio);
+    await wait(1900);if(story.tok!==tk)return;
+    const cs_=[...wg.children],mx_=Math.max(1,...cs_.map(d=>(parseFloat(d.style.left)+parseFloat(d.style.top))));
+    wt.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});why.querySelector(".wbg").animate([1,.2,.8,.1,0].map(v=>({opacity:v})),{duration:420,delay:620,easing:"steps(5,end)",fill:"forwards"});
+    cs_.forEach(d=>d.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.8)"}],{duration:260,delay:(parseFloat(d.style.left)+parseFloat(d.style.top))/mx_*650+Math.random()*120,easing:"cubic-bezier(.5,0,.8,.3)",fill:"forwards"}));
+    await wait(1100);if(story.tok===tk)whyOut(true);if(!await gp)return;if(story.tok!==tk)return}
+  else{whyOut(true);body.classList.remove("s3clean");await glide(0,1600,eio);rcam.z=1;spinReset()}
   story.step=n;story.busy=false;stUI()}
-scue.onclick=()=>goStep(1);stNext.onclick=()=>goStep(2);stBack.onclick=()=>goStep(0);
+scue.onclick=()=>goStep(1);
+stNext.onclick=()=>goStep(story.step===1?2:3);stBack.onclick=()=>goStep(0);
 /* sin scroll libre en la portada: rueda, toque y teclado no mueven la página */
 const block=e=>{if(inHome()&&!body.classList.contains("vt-run"))e.preventDefault()};
 addEventListener("wheel",block,{passive:false});addEventListener("touchmove",e=>{if(inHome()&&e.touches.length===1)e.preventDefault()},{passive:false});
 addEventListener("keydown",e=>{if(inHome()&&["ArrowDown","ArrowUp","PageDown","PageUp","Space"," ","Home","End"].includes(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))e.preventDefault()});
 /* al salir o volver a la portada, el recorrido empieza de cero; tras cambiar el tamaño de pantalla se recoloca */
-new MutationObserver(()=>{if(!body.classList.contains("v-home")){story.tok++;story.busy=false;story.step=0}stUI()}).observe(body,{attributes:true,attributeFilter:["class"]});
-addEventListener("resize",()=>{if(inHome()&&!story.busy)scrollTo({top:story.step===1?sY(P1()):story.step===2?sY(1):0,behavior:"instant"})});
+new MutationObserver(()=>{if(!body.classList.contains("v-home")){if(storyMus)setStoryMus(false);story.tok++;story.busy=false;story.step=0;whyOut(true);if(body.classList.contains("s3clean"))body.classList.remove("s3clean")}stUI()}).observe(body,{attributes:true,attributeFilter:["class"]});
+addEventListener("resize",()=>{if(inHome()&&!story.busy)scrollTo({top:story.step===1||story.step===2?sY(P1()):story.step===3?sY(1):0,behavior:"instant"})});
 addEventListener("hashchange",()=>{if(!location.hash||location.hash==="#"){if(!body.classList.contains("pv-on")&&scrollY<5){story.step=0}}setTimeout(stUI,30)});
 route();setTimeout(drawBoard,30);
 if(matchMedia("(prefers-reduced-motion: reduce)").matches||location.hash.length>1){intro.style.display="none";done=true;body.classList.remove("intro-on");askMusic()}
