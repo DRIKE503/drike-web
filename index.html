@@ -1144,16 +1144,20 @@ function whyBuild(){wg.innerHTML="";const W=innerWidth,H=innerHeight,mob=W<=760,
   if(!mob)Object.assign(wt.style,{left:W*.04+"px",top:H*.83+"px",width:Math.min(W*.5,x0-W*.08)+"px"});
   else Object.assign(wt.style,{left:"16px",top:(y0+4*cs+14)+"px",width:(W-32)+"px"});
   return cells}
-async function whyIn(){why.getAnimations({subtree:true}).forEach(a=>a.cancel());const cells=whyBuild();body.classList.add("why-light");why.style.display="block";why.style.opacity="1";whyOn=true;
+/* parpadeo por pasos que siempre termina en su último valor (Safari en iPhone a veces se queda a medias con fill:forwards) */
+function flick(el,vals,dur,delay){el.style.opacity=String(vals[0]);const n=vals.length;
+  const a=el.animate(vals.map((v,i)=>({opacity:v,offset:i/(n-1),easing:"step-end"})),{duration:dur,delay:delay||0,fill:"both"});
+  a.finished.then(()=>{el.style.opacity=String(vals[n-1]);a.cancel()}).catch(()=>{});return a}
+async function whyIn(){why.getAnimations({subtree:true}).forEach(a=>a.cancel());wt.style.opacity="0";const cells=whyBuild();body.classList.add("why-light");why.style.display="block";why.style.opacity="1";whyOn=true;
   /* todo se pega encima del encuadre del título: primero el tríptico, luego los cuadros y al final el papel rellena los huecos */
   const F=[0,1,.15,.9,.35,1];const bgp=why.querySelector(".wbg");bgp.style.opacity="0";
   const bs=cells.filter(o=>o.base),ts=cells.filter(o=>!o.base);
-  bs.forEach((o,i)=>o.d.animate(F.map(v=>({opacity:v})),{duration:420,delay:60+i*110,easing:"steps(6,end)",fill:"forwards"}));
-  ts.forEach((o,k)=>o.d.animate([{opacity:0,transform:"scale(1.08)"},{opacity:1,transform:"scale(1)"}],{duration:240,delay:420+k*95,easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"}));
+  bs.forEach((o,i)=>flick(o.d,F,420,60+i*110));
+  ts.forEach((o,k)=>{o.d.style.opacity="0";const a=o.d.animate([{opacity:0,transform:"scale(1.08)"},{opacity:1,transform:"scale(1)"}],{duration:240,delay:420+k*95,easing:"cubic-bezier(.2,.9,.3,1)",fill:"both"});a.finished.then(()=>{o.d.style.opacity="1";a.cancel()}).catch(()=>{})});
   const tEnd=420+ts.length*95+240;
-  bgp.animate([0,1,.2,.85,.4,1].map(v=>({opacity:v})),{duration:460,delay:tEnd,easing:"steps(6,end)",fill:"forwards"});
+  flick(bgp,[0,1,.2,.85,.4,1],460,tEnd);
   await wait(tEnd+380);if(!whyOn)return;
-  const G=[0,1,.12,.85,.3,1,.65,1];wt.animate(G.map(o=>({opacity:o})),{duration:520,easing:"steps(8,end)",fill:"forwards"})}
+  flick(wt,[0,1,.12,.85,.3,1,.65,1],520,0)}
 async function whyOut(fast){if(!whyOn)return;whyOn=false;body.classList.remove("why-light");if(fast){why.style.display="none";return}
   await why.animate([{opacity:1},{opacity:0}],{duration:420,easing:"ease",fill:"forwards"}).finished.catch(()=>{});why.style.display="none";why.getAnimations().forEach(a=>a.cancel())}
 addEventListener("resize",()=>{if(whyOn){whyBuild();why.querySelectorAll(".c").forEach(e=>e.style.opacity="1");why.querySelector(".wbg").style.opacity="1";wt.style.opacity="1"}});
@@ -1189,7 +1193,7 @@ async function goStep(n){if(story.busy)return;story.busy=true;stUI();sfx("pase",
     body.classList.add("s3clean");const tk=story.tok+1;const gp=glide(sY(1),5200,eio);
     await wait(1900);if(story.tok!==tk)return;
     const cs_=[...wg.children],mx_=Math.max(1,...cs_.map(d=>(parseFloat(d.style.left)+parseFloat(d.style.top))));
-    wt.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});why.querySelector(".wbg").animate([1,.2,.8,.1,0].map(v=>({opacity:v})),{duration:420,delay:620,easing:"steps(5,end)",fill:"forwards"});
+    wt.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});flick(why.querySelector(".wbg"),[1,.2,.8,.1,0],420,620);
     cs_.forEach(d=>d.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.8)"}],{duration:260,delay:(parseFloat(d.style.left)+parseFloat(d.style.top))/mx_*650+Math.random()*120,easing:"cubic-bezier(.5,0,.8,.3)",fill:"forwards"}));
     await wait(1100);if(story.tok===tk)whyOut(true);if(!await gp)return;if(story.tok!==tk)return}
   else{whyOut(true);body.classList.remove("s3clean");await glide(0,1600,eio);rcam.z=1;spinReset()}
